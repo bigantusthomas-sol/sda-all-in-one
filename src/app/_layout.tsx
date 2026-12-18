@@ -35,10 +35,50 @@ function CoreDownloads() {
   return null;
 }
 
+/** Phones resume a home-screen app instead of restarting it, so look for a newer deploy at launch,
+ *  whenever the app comes back to the front, and every 30 minutes. If there is one, drop the
+ *  saved app files and reload once. Reading progress, notes and settings are untouched. */
+function watchForUpdates() {
+  const running = document.querySelector('meta[name="app-version"]')?.getAttribute('content');
+  if (!running) return;
+  let busy = false;
+  const check = async () => {
+    if (busy || !navigator.onLine) return;
+    busy = true;
+    try {
+      const res = await fetch('/version.json', { cache: 'no-store' });
+      const { version } = await res.json();
+      if (!version || version === running || sessionStorage.getItem('sda-reloaded-for') === version) return;
+      sessionStorage.setItem('sda-reloaded-for', version); // never loop if something goes wrong
+      const reg = await navigator.serviceWorker.getRegistration();
+      await reg?.update().catch(() => {});
+      for (const k of await caches.keys()) if (k.startsWith('sda-shell-')) await caches.delete(k);
+      location.reload();
+    } catch {
+      // offline or server hiccup: keep the version in hand
+    } finally {
+      busy = false;
+    }
+  };
+  const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+  check();
+  document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('focus', check);
+  window.addEventListener('pageshow', check);
+  const timer = setInterval(check, 30 * 60 * 1000);
+  return () => {
+    document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('focus', check);
+    window.removeEventListener('pageshow', check);
+    clearInterval(timer);
+  };
+}
+
 function ServiceWorker() {
   useEffect(() => {
     if (Platform.OS !== 'web' || __DEV__ || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
     navigator.serviceWorker.register('/sw.js').catch(() => {});
+    return watchForUpdates();
   }, []);
   return null;
 }

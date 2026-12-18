@@ -14,7 +14,7 @@ const files = [];
   }
 })(dist);
 
-const shell = files.filter((f) => !f.startsWith('/content/') && f !== '/sw.js' && f !== '/vercel.json');
+const shell = files.filter((f) => !f.startsWith('/content/') && f !== '/sw.js' && f !== '/vercel.json' && f !== '/version.json');
 if (!shell.includes('/manifest.webmanifest')) shell.push('/manifest.webmanifest');
 const version = Date.now().toString(36);
 
@@ -30,8 +30,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname === '/version.json') return; // always from the network
   if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).catch(() => caches.match('/index.html')));
+    // Page itself: always the newest from the network; the saved copy only when offline.
+    e.respondWith(fetch(e.request, { cache: 'no-store' }).catch(() => caches.match('/index.html')));
     return;
   }
   e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
@@ -88,6 +90,9 @@ const head = [
     `@media (prefers-color-scheme: dark){html,body{background:${DARK_BG}}}</style>`,
 ].join('\n    ');
 if (!html.includes('apple-touch-icon')) html = html.replace('</head>', `    ${head}\n  </head>`);
+// Build id: the running page compares it with /version.json to spot a newer deploy.
+html = html.replace(/<meta name="app-version"[^>]*>/g, '').replace('</head>', `  <meta name="app-version" content="${version}">\n  </head>`);
+fs.writeFileSync(path.join(dist, 'version.json'), JSON.stringify({ version }));
 fs.writeFileSync(indexPath, html);
 console.log(`sw.js: ${shell.length} shell files precached; manifest + home-screen tags written`);
 
@@ -97,6 +102,7 @@ fs.writeFileSync(path.join(dist, 'vercel.json'), JSON.stringify({
   rewrites: [{ source: '/((?!.*\\.).*)', destination: '/index.html' }],
   headers: [
     { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+    { source: '/version.json', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     { source: '/manifest.webmanifest', headers: [{ key: 'Content-Type', value: 'application/manifest+json' }, { key: 'Cache-Control', value: 'no-cache' }] },
     { source: '/_expo/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],
