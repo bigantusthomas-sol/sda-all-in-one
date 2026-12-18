@@ -16,7 +16,7 @@ export function openTarget(target: Target, setBible: SetBible) {
       router.push(`/hymnal/${target.number}`);
       return;
     case 'lesson':
-      router.push({ pathname: '/lessons/day', params: { division: target.division, week: target.week, day: target.day } });
+      router.push({ pathname: '/lessons/day', params: { q: target.q, l: target.l, d: target.d } });
       return;
     case 'egw':
       router.push({ pathname: '/library/read', params: { book: target.book, chapter: target.chapter, para: target.para ?? '' } });
@@ -32,9 +32,10 @@ export function targetFor(kind: Kind, key: string): Target | undefined {
   }
   if (kind === 'hymn') return { type: 'hymn', number: Number(key) };
   if (kind === 'lesson') {
-    // "adult-2026-q4/12/3" (progress key) or "adult/12/3" (history key)
-    const [q, w, d] = key.split('/');
-    return { type: 'lesson', division: q.split('-')[0], week: Number(w), day: Number(d) };
+    // "2026-04/12/03": quarterly / lesson / day
+    const [q, l, d] = key.split('/');
+    if (!q || !l || !d || !/^\d{4}-/.test(q)) return undefined; // older sample-lesson keys
+    return { type: 'lesson', q, l, d };
   }
   const [book, ch, para] = key.split('/');
   return { type: 'egw', book, chapter: Number(ch), para: para ? Number(para) : undefined };

@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Platform, Pressable, Text, TextInput, View } from 'react-native';
-import { HYMNS, hymnByNumber } from '../../../content/hymns';
+import { FlatList, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { HYMN_COUNT, HYMNAL_META, HYMNS, hymnByNumber } from '../../../content/hymns';
 import { useStore } from '../../../lib/store';
-import { Button, Chip, Header, IconButton, ListItem, Row, Screen, Segmented, T, useTheme } from '../../../ui/kit';
+import { Button, Chip, Header, IconButton, ListItem, Row, Segmented, T, useTheme } from '../../../ui/kit';
 import { FONTS, RADIUS } from '../../../ui/theme';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'];
@@ -39,7 +39,7 @@ export default function Hymnal() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Header back={false} title="Hymnal" subtitle="Sample hymns · public-domain texts"
+      <Header back={false} title="Hymnal" subtitle={`${HYMNAL_META.short} · ${HYMN_COUNT} hymns`}
         right={<IconButton name="search" label="Search" onPress={() => router.push('/search')} />} />
       <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
         <Segmented options={[{ key: 'number', label: 'Hymn number' }, { key: 'browse', label: 'Browse' }]} value={mode} onChange={setMode} />
@@ -53,7 +53,7 @@ export default function Hymnal() {
             <View style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
               {num ? (
                 hymn ? <T v="title" style={{ textAlign: 'center', fontSize: 20 }}>{hymn.title}</T>
-                  : <T v="body" faint>No hymn {num} in the sample hymnal</T>
+                  : <T v="body" faint>No hymn {num} in Christ in Song</T>
               ) : <T v="body" faint>Type a hymn number</T>}
             </View>
           </View>
@@ -93,15 +93,15 @@ function Browse() {
     return l.flatMap((h) => {
       if (String(h.number) === s || h.title.toLowerCase().includes(s)) return [{ h, line: h.verses[0][0] }];
       const line = [...h.verses.flat(), ...(h.refrain ?? [])].find((x) => x.toLowerCase().includes(s));
-      return line ? [{ h, line }] : h.topics.some((x) => x.includes(s)) ? [{ h, line: `Topic: ${h.topics.join(', ')}` }] : [];
+      return line ? [{ h, line }] : h.topics.some((x) => x.toLowerCase().includes(s)) ? [{ h, line: `Topic: ${h.topics.join(', ')}` }] : [];
     });
   }, [q, filter, state.favouriteHymns, state.history]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return (
-    <Screen>
+  const header = (
+    <View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.surface, borderRadius: RADIUS.pill, paddingHorizontal: 14, height: 44, borderWidth: 1, borderColor: t.border }}>
         <Ionicons name="search" size={18} color={t.textFaint} />
-        <TextInput value={q} onChangeText={setQ} placeholder="Title, lyrics or topic" placeholderTextColor={t.textFaint} accessibilityLabel="Search hymns"
+        <TextInput value={q} onChangeText={setQ} placeholder="Number, title, lyrics or topic" placeholderTextColor={t.textFaint} accessibilityLabel="Search hymns"
           style={{ flex: 1, fontFamily: FONTS.ui, fontSize: 16, color: t.text, height: 44 }} />
         {!!q && <IconButton name="close-circle" label="Clear" size={18} onPress={() => setQ('')} color={t.textFaint} />}
       </View>
@@ -110,13 +110,28 @@ function Browse() {
         <Chip label={`Favourites (${state.favouriteHymns.length})`} icon="heart" active={filter === 'fav'} onPress={() => setFilter('fav')} />
         <Chip label="Recent" icon="time-outline" active={filter === 'recent'} onPress={() => setFilter('recent')} />
       </Row>
-      {list.length === 0 && <T v="body" faint style={{ marginTop: 24, textAlign: 'center' }}>{filter === 'fav' ? 'No favourites yet — tap the heart on a hymn.' : filter === 'recent' ? 'Hymns you open will appear here.' : 'No hymns match.'}</T>}
-      {list.map(({ h, line }) => (
-        <ListItem key={h.number} title={h.title} subtitle={line} onPress={() => router.push(`/hymnal/${h.number}`)}
+      {list.length > 0 && <T v="small" faint style={{ marginBottom: 4 }}>{list.length} {list.length === 1 ? 'hymn' : 'hymns'}</T>}
+    </View>
+  );
+
+  // Virtualised: only the rows on screen are rendered, so 947 hymns scroll smoothly.
+  return (
+    <FlatList
+      data={list}
+      keyExtractor={(x) => String(x.h.number)}
+      ListHeaderComponent={header}
+      ListEmptyComponent={<T v="body" faint style={{ marginTop: 24, textAlign: 'center' }}>{filter === 'fav' ? 'No favourites yet. Tap the heart on a hymn.' : filter === 'recent' ? 'Hymns you open will appear here.' : 'No hymns match.'}</T>}
+      keyboardShouldPersistTaps="handled"
+      initialNumToRender={14}
+      windowSize={7}
+      style={{ flex: 1, backgroundColor: t.bg }}
+      contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+      renderItem={({ item: { h, line } }) => (
+        <ListItem title={h.title} subtitle={line} onPress={() => router.push(`/hymnal/${h.number}`)}
           left={<View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: FONTS.uiBold, fontSize: 15, color: t.accent }}>{h.number}</Text></View>}
+            <Text style={{ fontFamily: FONTS.uiBold, fontSize: 15, color: t.onAccentSoft }}>{h.number}</Text></View>}
           right={state.favouriteHymns.includes(h.number) ? <Ionicons name="heart" size={16} color={t.danger} /> : undefined} />
-      ))}
-    </Screen>
+      )}
+    />
   );
 }

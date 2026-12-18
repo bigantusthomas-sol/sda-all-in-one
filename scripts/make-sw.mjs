@@ -69,7 +69,7 @@ html = html
   .replace(/<link rel="manifest"[^>]*>/g, '')
   .replace(/<link rel="icon"[^>]*\/?>/g, '')
   // viewport-fit=cover gives correct safe-area insets around the iPhone home indicator.
-  .replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />');
+  .replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />');
 const head = [
   '<link rel="manifest" href="/manifest.webmanifest">',
   '<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">',

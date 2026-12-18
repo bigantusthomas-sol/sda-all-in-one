@@ -4,15 +4,16 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BOOKS, formatRef, parseRef } from '../../content/books';
-import { currentPosition, DAY_NAMES, getDivision } from '../../content/lessons';
+import { DAY_NAMES, groupName, todayIn, useCurrentQuarterlies, useQuarter } from '../../lib/sabbathSchool';
 import { useOnline } from '../../lib/content';
 import { openTarget, targetFor } from '../../lib/navigate';
 import { Kind, useStore } from '../../lib/store';
 import { getVerses, useBible } from '../../ui/bible';
 import { Card, IconButton, IconName, OfflinePill, Row, Screen, SectionLabel, T, useTheme } from '../../ui/kit';
+import { ThemeToggle } from '../../ui/ThemeToggle';
 import { ReadingSettings } from '../../ui/ReadingSettings';
 import { InstallCard } from '../../ui/InstallCard';
-import { coverColor, FONTS, ON_COVER, ON_COVER_SOFT, RADIUS } from '../../ui/theme';
+import { FONTS, ON_COVER, ON_COVER_SOFT, RADIUS } from '../../ui/theme';
 
 const VERSES = ['Hebrews 11:6', 'Psalms 46:1', 'Isaiah 40:31', 'John 14:1', 'Romans 8:28', 'Proverbs 3:5', 'Philippians 4:13', 'Lamentations 3:22', 'Matthew 11:28', 'Psalms 119:105', 'Joshua 1:9', '2 Corinthians 5:17', 'Micah 6:8', 'Revelation 14:12'];
 const KIND_ICON: Record<Kind, IconName> = { bible: 'book-outline', lesson: 'school-outline', hymn: 'musical-notes-outline', egw: 'library-outline' };
@@ -28,13 +29,12 @@ export default function Home() {
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const isSabbath = now.getDay() === 6 || (now.getDay() === 5 && hour >= 18);
 
-  const division = getDivision(state.lessons.division);
-  const q = division?.quarter ?? getDivision('adult')!.quarter!;
-  const divId = division?.quarter ? division.id : 'adult';
-  const pos = currentPosition(q, now);
-  const week = q.weeks[pos.week - 1];
-  const today = week.days?.[pos.day];
-  const readThisWeek = (week.days ?? []).filter((_, d) => state.lessons.completed.includes(`${q.id}/${pos.week}/${d}`)).length;
+  const quarterlies = useCurrentQuarterlies().data ?? [];
+  const ssq = quarterlies.find((x) => x.id === state.lessons.division) ?? quarterlies[0];
+  const quarter = useQuarter(ssq?.id).data;
+  const pos = quarter ? todayIn(quarter.lessons) : undefined;
+  const dayKey = (d: number) => `${ssq?.id}/${pos?.lesson.id}/0${d + 1}`;
+  const readThisWeek = pos ? [0, 1, 2, 3, 4, 5, 6].filter((d) => state.lessons.completed.includes(dayKey(d))).length : 0;
 
   const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
   const votd = parseRef(VERSES[dayOfYear % VERSES.length])!;
@@ -54,7 +54,8 @@ export default function Home() {
           </View>
           <Row style={{ gap: 4 }}>
             {!online && <OfflinePill />}
-            <IconButton name="text-outline" label="Appearance" onPress={() => setAa(true)} />
+            <ThemeToggle />
+            <IconButton name="text-outline" label="Text size and theme" onPress={() => setAa(true)} />
             <Pressable onPress={() => router.push('/study')} accessibilityRole="button" accessibilityLabel="My Study"
               style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="person" size={18} color={t.onAccent} />
@@ -68,20 +69,20 @@ export default function Home() {
           <T v="body" faint>Search Bible, lessons, hymns, EGW…</T>
         </Pressable>
 
-        {/* Today's lesson */}
+        {/* Today's lesson (official quarter, live) */}
         <Card style={{ marginTop: 18, padding: 0, overflow: 'hidden' }} accessibilityLabel="Open today's Sabbath School lesson"
-          onPress={() => router.push({ pathname: '/lessons/day', params: { division: divId, week: pos.week, day: pos.day } })}>
-          <View style={{ backgroundColor: coverColor(q.cover), padding: 18 }}>
+          onPress={() => (ssq && pos ? router.push({ pathname: '/lessons/day', params: { q: ssq.id, l: pos.lesson.id, d: `0${pos.dayIndex + 1}` } }) : router.navigate('/lessons'))}>
+          <View style={{ backgroundColor: ssq?.color_primary || t.accent, padding: 18 }}>
             <Text style={{ fontFamily: FONTS.uiBold, fontSize: 11, letterSpacing: 1, color: ON_COVER_SOFT, textTransform: 'uppercase' }}>
-              Sabbath School · {division?.quarter ? division.name : 'Adult'} · {DAY_NAMES[pos.day]}
+              Sabbath School{ssq ? ` · ${groupName(ssq)}` : ''}{pos ? ` · ${DAY_NAMES[pos.dayIndex]}` : ''}
             </Text>
-            <Text style={{ fontFamily: FONTS.display, fontSize: 24, lineHeight: 30, color: ON_COVER, marginTop: 6 }}>{today?.title ?? week.title}</Text>
-            <Text style={{ fontFamily: FONTS.ui, fontSize: 13, color: ON_COVER_SOFT, marginTop: 2 }}>Lesson {pos.week}: {week.title}</Text>
+            <Text style={{ fontFamily: FONTS.display, fontSize: 24, lineHeight: 30, color: ON_COVER, marginTop: 6 }}>{pos ? pos.lesson.title : ssq?.title ?? 'This week\u2019s lesson'}</Text>
+            <Text style={{ fontFamily: FONTS.ui, fontSize: 13, color: ON_COVER_SOFT, marginTop: 2 }}>{pos && ssq ? `Lesson ${Number(pos.lesson.id)} · ${ssq.title}` : online ? 'Loading the current quarter…' : 'Connect once to load the lessons'}</Text>
           </View>
           <Row style={{ padding: 14, justifyContent: 'space-between' }}>
             <Row style={{ gap: 4 }}>
               {Array.from({ length: 7 }, (_, d) => (
-                <View key={d} style={{ width: 22, height: 6, borderRadius: 3, backgroundColor: state.lessons.completed.includes(`${q.id}/${pos.week}/${d}`) ? t.accent : d === pos.day ? t.accentSoft : t.surfaceAlt }} />
+                <View key={d} style={{ width: 22, height: 6, borderRadius: 3, backgroundColor: state.lessons.completed.includes(dayKey(d)) ? t.accent : d === pos?.dayIndex ? t.accentSoft : t.surfaceAlt }} />
               ))}
             </Row>
             <T v="small" soft>{readThisWeek}/7 read this week</T>
@@ -124,7 +125,7 @@ export default function Home() {
 
         <Row style={{ marginTop: 28, justifyContent: 'center', gap: 18 }}>
           <Pressable onPress={() => router.push('/downloads')} accessibilityRole="button"><Row style={{ gap: 6 }}><Ionicons name="cloud-download-outline" size={16} color={t.textSoft} /><T v="small" soft>Downloads</T></Row></Pressable>
-          <Pressable onPress={() => router.push('/about')} accessibilityRole="button"><Row style={{ gap: 6 }}><Ionicons name="information-circle-outline" size={16} color={t.textSoft} /><T v="small" soft>About this prototype</T></Row></Pressable>
+          <Pressable onPress={() => router.push('/about')} accessibilityRole="button"><Row style={{ gap: 6 }}><Ionicons name="information-circle-outline" size={16} color={t.textSoft} /><T v="small" soft>Settings and about</T></Row></Pressable>
         </Row>
       </Screen>
       <ReadingSettings visible={aa} onClose={() => setAa(false)} />

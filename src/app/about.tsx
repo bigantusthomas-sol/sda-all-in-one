@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 import { HYMNAL_META } from '../content/hymns';
-import { LESSONS_META } from '../content/lessons';
 import { RESOURCES } from '../lib/content';
 import { useInstall } from '../lib/install';
 import { useStore } from '../lib/store';
 import { InstallHelp } from '../ui/InstallCard';
+import { ThemePicker } from '../ui/ThemeToggle';
 import { Button, Card, Header, ListItem, Screen, SectionLabel, T, useTheme } from '../ui/kit';
 
 const RESET_MSG = 'This deletes your notes, bookmarks, highlights, favourites and settings on this device. It can’t be undone.';
@@ -23,7 +23,7 @@ export default function About() {
   const rows = [
     ...RESOURCES.map((r) => ({ title: r.title, type: r.kind === 'bible' ? 'Bible translation' : 'EGW book', rights: 'Public domain', source: r.kind === 'bible' ? 'Open-source JSON on GitHub' : 'Project Gutenberg first edition' })),
     { title: HYMNAL_META.title, type: 'Hymnal', rights: 'Public-domain texts', source: HYMNAL_META.edition },
-    { title: 'Sabbath School (Adult, Primary)', type: 'Lessons', rights: 'Original placeholder', source: LESSONS_META.source },
+    { title: 'Sabbath School Bible Study Guide', type: 'Lessons', rights: '© General Conference, shown from the publisher', source: 'Adventech (official Sabbath School app), live' },
   ];
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
@@ -42,6 +42,9 @@ export default function About() {
             </Card>
           </>
         )}
+        <SectionLabel>Appearance</SectionLabel>
+        <ThemePicker />
+        <T v="small" faint style={{ marginTop: 8 }}>Auto follows your phone’s light or dark setting.</T>
         <SectionLabel>Content & rights</SectionLabel>
         {rows.map((r) => (
           <Card key={r.title} style={{ marginBottom: 8 }}>

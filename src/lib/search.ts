@@ -2,21 +2,20 @@
 // loaded or downloaded, so it also works offline. Each result carries its source module.
 import { BOOKS, formatRef, parseRef, Ref } from '../content/books';
 import { HYMNS } from '../content/hymns';
-import { DIVISIONS } from '../content/lessons';
 import { BibleData, EgwData, load, RESOURCES } from './content';
+import { searchableLessons } from './sabbathSchool';
 
 export type Module = 'bible' | 'lessons' | 'hymns' | 'egw';
 export type Hit = { id: string; title: string; snippet: string; module: Module; target: Target };
 export type Target =
   | { type: 'bible'; ref: Ref }
   | { type: 'hymn'; number: number }
-  | { type: 'lesson'; division: string; week: number; day: number }
+  | { type: 'lesson'; q: string; l: string; d: string }
   | { type: 'egw'; book: string; chapter: number; para?: number };
 export type Results = { query: string; direct: Hit[]; groups: Record<Module, { hits: Hit[]; total: number }>; skipped: string[] };
 
 const LIMIT = 60;
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const strip = (s: string) => s.replace(/\[\[|\]\]/g, '');
 
 function snippet(text: string, re: RegExp, len = 150) {
   const m = re.exec(text);
@@ -57,18 +56,15 @@ export async function searchAll(raw: string, translation = 'kjv'): Promise<Resul
   }
   res.groups.hymns.hits.sort((a, b) => Number(re.test(b.title)) - Number(re.test(a.title)));
 
-  // Lessons
-  for (const d of DIVISIONS) {
-    for (const w of d.quarter?.weeks ?? []) {
-      w.days?.forEach((day, i) => {
-        const text = [day.title, ...day.body, ...(day.questions ?? [])].map(strip).join(' ');
-        if (re.test(text) || re.test(w.title)) {
-          res.groups.lessons.total++;
-          res.groups.lessons.hits.push({ id: `l-${d.id}-${w.number}-${i}`, title: `${day.title}`, snippet: `${d.name} · Lesson ${w.number}: ${w.title} — ${snippet(text, reG, 110)}`, module: 'lessons', target: { type: 'lesson', division: d.id, week: w.number, day: i } });
-        }
-      });
+  // Lessons: titles of the official quarter saved on this device (the lesson text stays with the publisher)
+  try {
+    for (const x of await searchableLessons()) {
+      if (re.test(x.title) || re.test(x.lesson)) {
+        res.groups.lessons.total++;
+        res.groups.lessons.hits.push({ id: `l-${x.q}-${x.l}-${x.d}`, title: x.title, snippet: `${x.group} · Lesson ${Number(x.l)}: ${x.lesson}`, module: 'lessons', target: { type: 'lesson', q: x.q, l: x.l, d: x.d } });
+      }
     }
-  }
+  } catch { res.skipped.push('Sabbath School'); }
 
   // Bible (selected translation, else KJV)
   try {

@@ -108,7 +108,7 @@ export default function Downloads() {
         {section('egw', 'Ellen G. White books')}
         <SectionLabel>Always available offline</SectionLabel>
         <Card>
-          <T v="body">Sabbath School sample lessons, sample hymnal (lyrics), your notes, bookmarks and highlights are built into the app.</T>
+          <T v="body">Sabbath School lessons, the Christ in Song hymnal (947 hymns), your notes, bookmarks and highlights are built into the app.</T>
           <T v="small" faint style={{ marginTop: 6 }}>Hymn audio and score images will be downloadable here once licensed.</T>
         </Card>
         {Platform.OS !== 'web' && <T v="small" faint style={{ marginTop: 16 }}>On phones (Expo Go) this prototype streams content from the dev server; device storage comes with the Phase 1 native build.</T>}

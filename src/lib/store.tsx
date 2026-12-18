@@ -33,7 +33,7 @@ export const initialState: State = {
   notes: [],
   favouriteHymns: [],
   history: [],
-  lessons: { division: 'adult', completed: [] },
+  lessons: { division: '', completed: [] },
   egwPositions: {},
   downloads: {},
   onboarded: false,

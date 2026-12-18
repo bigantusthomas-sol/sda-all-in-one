@@ -43,6 +43,37 @@ function ServiceWorker() {
   return null;
 }
 
+// Native-feel fixes for the web app on phones (mobile-native skill): taps fire at once,
+// long-press doesn't select control labels, and the status bar follows the app's own theme.
+const WEB_CSS = `
+html { -webkit-text-size-adjust: 100%; }
+a, button, [role="button"], [role="tab"], [role="link"], [role="radio"] { touch-action: manipulation; }
+button, [role="button"], [role="tab"], [role="radio"] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+`;
+function WebPolish({ bg }: { bg: string }) {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    if (!document.getElementById('sda-native-feel')) {
+      const style = document.createElement('style');
+      style.id = 'sda-native-feel';
+      style.textContent = WEB_CSS;
+      document.head.appendChild(style);
+    }
+  }, []);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    // The in-app theme can differ from the phone's, so set one theme-color for whatever is showing.
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.content = bg;
+    document.head.appendChild(meta);
+    document.documentElement.style.background = bg;
+    document.body.style.background = bg;
+  }, [bg]);
+  return null;
+}
+
 function Shell() {
   const t = useTheme();
   const { ready } = useStore();
@@ -52,6 +83,7 @@ function Shell() {
       <StatusBar style={t.dark ? 'light' : 'dark'} />
       <CoreDownloads />
       <ServiceWorker />
+      <WebPolish bg={t.bg} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="search" options={{ animation: 'fade_from_bottom' }} />

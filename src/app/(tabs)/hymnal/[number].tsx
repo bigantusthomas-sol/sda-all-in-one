@@ -47,7 +47,8 @@ export default function HymnScreen() {
             <Text style={{ fontFamily: FONTS.uiBold, color: t.accent, fontSize: 13 }}>No. {hymn.number}</Text>
           </View>
           <T v="readingTitle" style={{ textAlign: 'center' }}>{hymn.title}</T>
-          <T v="small" soft style={{ marginTop: 6 }}>{hymn.author}, {hymn.year}</T>
+          {(hymn.author !== 'Unknown' || !!hymn.composer) && <T v="small" soft style={{ marginTop: 6, textAlign: 'center' }}>{[hymn.author !== 'Unknown' && `Words: ${hymn.author}`, hymn.composer && `Music: ${hymn.composer}`].filter(Boolean).join('  ·  ')}</T>}
+          {!!hymn.scripture && <T v="small" faint style={{ marginTop: 2 }}>{hymn.scripture}</T>}
         </View>
         <Segmented options={[{ key: 'lyrics', label: 'Lyrics' }, { key: 'score', label: 'Score' }]} value={view} onChange={setView} />
         {view === 'lyrics' ? (
@@ -74,7 +75,7 @@ export default function HymnScreen() {
           <T v="small" faint>{i + 1} of {HYMNS.length}</T>
           <Button kind="secondary" icon="chevron-forward" label={next ? `${next.number}` : '—'} disabled={!next} onPress={() => nav(next)} />
         </Row>
-        <T v="small" faint style={{ marginTop: 20, textAlign: 'center' }}>Public-domain text. Sample numbering — not the official SDA Hymnal.</T>
+        <T v="small" faint style={{ marginTop: 20, textAlign: 'center' }}>Christ in Song (1908), public domain. Transcription: Advent Hymnals.</T>
       </Screen>
       <AudioBar title={hymn.title} key={n} />
       <ReadingSettings visible={aa} onClose={() => setAa(false)} />

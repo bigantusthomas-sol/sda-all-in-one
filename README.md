@@ -63,8 +63,8 @@ node scripts/build-content.mjs <folder-with-downloads>
 
 - **Bible**: KJV, ASV (1901) and Bible in Basic English — public domain (JSON from github.com/thiagobodruk/bible and github.com/scrollmapper/bible_databases).
 - **Ellen G. White**: *Education* (1903) and *The Great Controversy* (1911), public-domain first editions from Project Gutenberg (#62102, #25833). *Steps to Christ* is not on Gutenberg, so it was swapped for these two.
-- **Hymnal**: 25 public-domain hymn texts (all pre-1900) with **sample numbers** — not the official SDA Hymnal. No scores or recordings yet.
-- **Sabbath School**: original placeholder text for Adult (weeks 12–13) and Primary (week 12) of a sample Q4 2026 quarter. Other divisions show "coming soon".
+- **Hymnal**: *Christ in Song* (F. E. Belden, 1908), 947 hymns with the book's own numbers, public domain. Text from the Advent Hymnals transcription (github.com/adventHymnals/christ-in-song-v4), imported with `node scripts/import-christ-in-song.mjs`. The 1985 *Seventh-day Adventist Hymnal* is copyrighted and not included. No scores or recordings yet.
+- **Sabbath School**: the official current quarter (Standard Adult, InVerse, Easy Reading), read live from Adventech's public API (`src/lib/sabbathSchool.ts`). Only titles and dates are stored on the device. The lesson text is © General Conference, so each day is shown from Adventech's own reader in a frame and is never copied into this app. Showing the text natively in the app would need written permission from the General Conference.
 
 ## Known limits
 
