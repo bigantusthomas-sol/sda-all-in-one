@@ -53,7 +53,7 @@ export default function PlanSetup() {
                       backgroundColor: t.c.surfaceContainerLowest, borderWidth: 2, borderColor: on ? t.accent : 'transparent', transform: [{ scale: pressed ? 0.98 : 1 }] })}>
                     <View style={{ flex: 1 }}>
                       <T v="heading">{p.perDay} chapters a day</T>
-                      <T v="small" soft style={{ marginTop: 4 }}>{p.ot} Old + {p.nt} New Testament a day</T>
+                      <T v="small" soft style={{ marginTop: 4 }}>About {p.ot} Old + {p.nt} New Testament</T>
                       <T v="small" soft>{p.minutes} · {planDays(p.perDay)} days</T>
                     </View>
                     <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.accent : 'transparent', borderWidth: on ? 0 : 2, borderColor: t.border }}>
@@ -127,7 +127,7 @@ function Receipt({ perDay, ot, nt, start, days, translation }: { perDay: number;
       </View>
       <View style={{ height: 1, borderBottomWidth: 1.5, borderStyle: 'dashed', borderColor: t.border, marginVertical: 14 }} />
       <ReceiptRow k="Plan" v={`${perDay} chapters a day`} />
-      <ReceiptRow k="Each day" v={`${ot} Old + ${nt} New`} />
+      <ReceiptRow k="Mix each day" v={`About ${ot} Old + ${nt} New`} />
       <ReceiptRow k="Translation" v={translation} />
       <ReceiptRow k="Day one" v={fmtDate(start)} />
       <ReceiptRow k="Last day" v={fmtDate(addDays(start, days - 1))} />

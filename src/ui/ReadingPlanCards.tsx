@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { BOOKS } from '../content/books';
-import { addDays, Chapter, chapterKey, chapterLabel, dayProgress, fromYmd, OT_BOOKS, sectionOf, TOTAL, useReadingPlan, ymd } from '../lib/readingPlan';
+import { addDays, Chapter, chapterKey, chapterLabel, dayProgress, fromYmd, goalFor, OT_BOOKS, sectionOf, TOTAL, useReadingPlan, ymd } from '../lib/readingPlan';
 import { useStore } from '../lib/store';
 import { GuideSays, Lamp, Ring } from './Guide';
 import { Button, Card, Row, T, useTheme } from './kit';
@@ -31,8 +31,7 @@ export function StreakPill() {
 /** Sunday to Sabbath, one ring per day filled by that day's reading. */
 export function WeekRings() {
   const t = useTheme();
-  const { state } = useStore();
-  const today = ymd();
+  const { state, today } = useReadingPlan();
   const sunday = addDays(today, -fromYmd(today).getDay());
   const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
   return (
@@ -83,9 +82,8 @@ export function ReadingPlanSection() {
   const open = (c: Chapter) => { setBible({ book: c.book, chapter: c.chapter }); router.navigate('/bible'); };
   const tick = (c: Chapter) => {
     const nowRead = toggleRead(c);
-    const today = ymd();
-    const count = (state.reading.log[today]?.length ?? 0) + (nowRead ? 1 : -1);
-    if (nowRead && count >= (status.plan?.perDay ?? 1) && state.reading.celebrated !== today) setTimeout(() => router.push('/streak'), 350);
+    const count = (state.reading.log[ymd()]?.length ?? 0) + (nowRead ? 1 : -1);
+    if (nowRead && count >= goalFor(state, ymd()) && state.reading.celebrated !== ymd()) setTimeout(() => router.push('/streak'), 350);
   };
 
   const groups = [

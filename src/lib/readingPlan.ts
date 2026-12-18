@@ -1,6 +1,8 @@
 // Read-through-the-Bible plan: pace, daily chapters, progress, streak.
 // All local to the device, stored in the app's State (lib/store.tsx).
 import { BOOKS } from '../content/books';
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { State, useStore } from './store';
 
 export const OT_BOOKS = 39;
@@ -29,12 +31,13 @@ export const fromYmd = (s: string) => { const [y, m, d] = s.split('-').map(Numbe
 export const addDays = (s: string, n: number) => { const d = fromYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
 export const dayIndex = (start: string, date = ymd()) => Math.round((fromYmd(date).getTime() - fromYmd(start).getTime()) / 86400000);
 
-/** Chapters for plan day i (0-based): Old and New Testament spread evenly over the plan. */
+/** Chapters for plan day i (0-based): exactly perDay chapters (the last day may have fewer),
+ *  Old and New Testament mixed in proportion so both finish on the same day. */
 export function chaptersForDay(perDay: number, i: number): Chapter[] {
-  const D = planDays(perDay);
-  if (i < 0 || i >= D) return [];
-  const slice = (list: Chapter[]) => list.slice(Math.floor((i * list.length) / D), Math.floor(((i + 1) * list.length) / D));
-  return [...slice(OT), ...slice(NT)];
+  if (i < 0 || i >= planDays(perDay)) return [];
+  const ntBy = (n: number) => Math.round((n * NT.length) / TOTAL); // NT chapters among the first n of the plan
+  const from = i * perDay, to = Math.min((i + 1) * perDay, TOTAL);
+  return [...OT.slice(from - ntBy(from), to - ntBy(to)), ...NT.slice(ntBy(from), ntBy(to))];
 }
 
 /** Everything the Home screen and plan screens need, derived from state. */
@@ -62,22 +65,41 @@ export function streakOf(s: State, today = ymd()): number {
 }
 
 /** Fraction of the daily goal read on a date (0 to 1), for the week rings. */
+/** How many chapters the plan sets for a date (1 when there is no plan, so any reading counts). */
+export const goalFor = (s: State, date: string) => {
+  if (!s.plan) return 1;
+  return chaptersForDay(s.plan.perDay, dayIndex(s.plan.start, date)).length || s.plan.perDay;
+};
+
 export const dayProgress = (s: State, date: string) => {
-  const goal = s.plan?.perDay ?? 1;
+  const goal = goalFor(s, date);
   return Math.min(1, (s.reading.log[date]?.length ?? 0) / goal);
 };
 
+/** Today's local date, kept current: rolls over at midnight and when the app comes back to the front. */
+export function useToday() {
+  const [today, setToday] = useState(ymd);
+  useEffect(() => {
+    const check = () => setToday(ymd());
+    const timer = setInterval(check, 30_000);
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') check(); });
+    return () => { clearInterval(timer); sub.remove(); };
+  }, []);
+  return today;
+}
+
 export function useReadingPlan() {
   const { state, update } = useStore();
+  const today = useToday();
   const toggleRead = (c: Chapter): boolean => {
     const k = chapterKey(c);
-    const today = ymd();
+    const now = ymd(); // the date at the moment of ticking
     const was = state.reading.read.includes(k);
     update((s) => {
       const read = was ? s.reading.read.filter((x) => x !== k) : [...s.reading.read, k];
-      const todays = s.reading.log[today] ?? [];
-      const log = { ...s.reading.log, [today]: was ? todays.filter((x) => x !== k) : [...todays.filter((x) => x !== k), k] };
-      if (!log[today].length) delete log[today];
+      const todays = s.reading.log[now] ?? [];
+      const log = { ...s.reading.log, [now]: was ? todays.filter((x) => x !== k) : [...todays.filter((x) => x !== k), k] };
+      if (!log[now].length) delete log[now];
       return { ...s, reading: { ...s.reading, read, log } };
     });
     return !was;
@@ -85,5 +107,5 @@ export function useReadingPlan() {
   const startPlan = (perDay: number, start = ymd()) => update((s) => ({ ...s, plan: { perDay, start, createdAt: Date.now() } }));
   const endPlan = () => update((s) => ({ ...s, plan: undefined }));
   const markCelebrated = (date = ymd()) => update((s) => ({ ...s, reading: { ...s.reading, celebrated: date } }));
-  return { state, status: planStatus(state), toggleRead, startPlan, endPlan, markCelebrated };
+  return { state, today, status: planStatus(state, today), toggleRead, startPlan, endPlan, markCelebrated };
 }
