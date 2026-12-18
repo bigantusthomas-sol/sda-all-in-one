@@ -1,0 +1,81 @@
+import {
+  OpenSans_400Regular, OpenSans_400Regular_Italic, OpenSans_500Medium, OpenSans_600SemiBold, OpenSans_700Bold, useFonts,
+} from '@expo-google-fonts/open-sans';
+import { Ionicons } from '@expo/vector-icons';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useEffect } from 'react';
+import { Platform, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import '../lib/install'; // registers the browser's install prompt listener early
+import { download, isDownloaded, isOffline, pruneStaleDownloads, RESOURCES } from '../lib/content';
+import { StoreProvider, useStore } from '../lib/store';
+import { useTheme } from '../ui/kit';
+
+function CoreDownloads() {
+  // Core resources (KJV + Education) are fetched into offline storage on first launch,
+  // so lessons, verse of the day and search work offline from day one (PRD §9).
+  const { ready, update } = useStore();
+  useEffect(() => {
+    if (!ready || isOffline()) return;
+    (async () => {
+      // Updated content files replace older offline copies: re-download anything that was
+      // downloaded before, plus the core set.
+      const stale = await pruneStaleDownloads().catch(() => [] as string[]);
+      const want = RESOURCES.filter((r) => r.core || stale.includes(r.id));
+      for (const r of want) {
+        if (Platform.OS === 'web' && (await isDownloaded(r.id))) continue;
+        try {
+          const bytes = await download(r.id);
+          update((s) => ({ ...s, downloads: { ...s.downloads, [r.id]: { at: Date.now(), bytes } } }));
+        } catch { /* retried next launch */ }
+      }
+    })();
+  }, [ready, update]);
+  return null;
+}
+
+function ServiceWorker() {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || __DEV__ || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }, []);
+  return null;
+}
+
+function Shell() {
+  const t = useTheme();
+  const { ready } = useStore();
+  if (!ready) return <View style={{ flex: 1, backgroundColor: t.bg }} />;
+  return (
+    <>
+      <StatusBar style={t.dark ? 'light' : 'dark'} />
+      <CoreDownloads />
+      <ServiceWorker />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="search" options={{ animation: 'fade_from_bottom' }} />
+        <Stack.Screen name="study" />
+        <Stack.Screen name="downloads" />
+        <Stack.Screen name="about" />
+      </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  const [loaded] = useFonts({
+    OpenSans_400Regular, OpenSans_400Regular_Italic, OpenSans_500Medium, OpenSans_600SemiBold, OpenSans_700Bold,
+    // Advent Sans Logo (SIL Open Font License 1.1), the Adventist display face.
+    AdventSans: require('../../assets/fonts/AdventSans-Logo.otf'),
+    ...Ionicons.font,
+  });
+  if (!loaded) return null;
+  return (
+    <SafeAreaProvider>
+      <StoreProvider>
+        <Shell />
+      </StoreProvider>
+    </SafeAreaProvider>
+  );
+}
