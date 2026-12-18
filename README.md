@@ -19,11 +19,10 @@ npm run build:web             # expo export + service worker + manifest → dist
 npm run serve                 # http://localhost:8090 (stop the server to test offline)
 ```
 
-Publish it as a website (static hosting, e.g. Vercel; `dist/vercel.json` is written by the build):
+Publish it as a website on Vercel (`vercel.json` tells Vercel to run `npm run build:web` and serve `dist`):
 
 ```powershell
-npm run build:web
-npx vercel deploy dist --prod
+vercel --prod
 ```
 
 ## Using it on a phone (no app store)
