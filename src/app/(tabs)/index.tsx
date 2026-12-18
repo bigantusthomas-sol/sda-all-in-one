@@ -11,6 +11,7 @@ import { Kind, useStore } from '../../lib/store';
 import { getVerses, useBible } from '../../ui/bible';
 import { Card, IconButton, IconName, OfflinePill, Row, Screen, SectionLabel, T, useTheme } from '../../ui/kit';
 import { ThemeToggle } from '../../ui/ThemeToggle';
+import { ReadingPlanSection, StreakPill, WeekRings } from '../../ui/ReadingPlanCards';
 import { ReadingSettings } from '../../ui/ReadingSettings';
 import { InstallCard } from '../../ui/InstallCard';
 import { FONTS, ON_COVER, ON_COVER_SOFT, RADIUS } from '../../ui/theme';
@@ -49,7 +50,10 @@ export default function Home() {
       <Screen contentStyle={{ paddingTop: insets.top + 12 }}>
         <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <View style={{ flex: 1 }}>
-            <T v="label" faint>{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</T>
+            <Row style={{ gap: 10, marginBottom: 8 }}>
+              <StreakPill />
+              <T v="label" faint>{now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</T>
+            </Row>
             <T v="display" style={{ marginTop: 6 }}>{isSabbath ? 'Happy Sabbath' : greeting}</T>
           </View>
           <Row style={{ gap: 4 }}>
@@ -62,6 +66,8 @@ export default function Home() {
             </Pressable>
           </Row>
         </Row>
+
+        <WeekRings />
 
         <Pressable onPress={() => router.push('/search')} accessibilityRole="search" accessibilityLabel="Search everything"
           style={({ pressed }) => ({ marginTop: 18, flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, borderRadius: RADIUS.pill, paddingHorizontal: 16, backgroundColor: pressed ? t.surfaceAlt : t.surface, borderWidth: 1, borderColor: t.border })}>
@@ -88,6 +94,8 @@ export default function Home() {
             <T v="small" soft>{readThisWeek}/7 read this week</T>
           </Row>
         </Card>
+
+        <ReadingPlanSection />
 
         <InstallCard />
 

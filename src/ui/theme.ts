@@ -49,7 +49,22 @@ function roles(set: Record<string, string>): Roles {
   return out as Roles;
 }
 
-const LIGHT = roles(tokens.color.light);
+/**
+ * Light mode: soft grey page, white cards, near-black text, one violet accent, green only for
+ * "done" (taste: t-color-soft-grey-light-mode). Dark mode keeps the token palette.
+ */
+const LIGHT: Roles = {
+  ...roles(tokens.color.light),
+  primary: '#6A4BD8', onPrimary: '#FFFFFF', primaryContainer: '#ECE8FC', onPrimaryContainer: '#3A2391',
+  inversePrimary: '#C9B8FF',
+  tertiary: '#1E9A52', onTertiary: '#FFFFFF', tertiaryContainer: '#DCF4E5', onTertiaryContainer: '#0B5A2E',
+  background: '#F2F2F5', onBackground: '#141418', surface: '#F2F2F5', onSurface: '#141418',
+  surfaceDim: '#E6E6EB', surfaceBright: '#FFFFFF',
+  surfaceContainerLowest: '#FFFFFF', surfaceContainerLow: '#FFFFFF', surfaceContainer: '#F7F7F9',
+  surfaceContainerHigh: '#ECECF1', surfaceContainerHighest: '#E3E3EA',
+  surfaceVariant: '#ECECF1', onSurfaceVariant: '#5A5A66', outline: '#8A8A96', outlineVariant: '#E1E1E8',
+  inverseSurface: '#26262C', inverseOnSurface: '#F4F4F7',
+};
 const DARK = roles(tokens.color.dark);
 
 /** Warm paper variant for long reading. Brand roles stay; only surfaces and text change. */
@@ -91,7 +106,7 @@ function palette(c: Roles, dark: boolean): Palette {
     highlight: dark
       ? { yellow: '#5E4B12', green: c.tertiaryContainer, blue: c.secondaryContainer, pink: c.primaryContainer }
       : { yellow: '#FBE6A2', green: '#D6F2C6', blue: '#D7E6FD', pink: '#ECDCFF' },
-    scrim: dark ? 'rgba(0,0,0,0.6)' : 'rgba(61,0,29,0.32)',
+    scrim: dark ? 'rgba(0,0,0,0.6)' : 'rgba(20,20,24,0.32)',
     dark,
   };
 }

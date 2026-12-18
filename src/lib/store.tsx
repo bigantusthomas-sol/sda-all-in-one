@@ -23,6 +23,10 @@ export type State = {
   egwPositions: Record<string, number>; // bookId → chapter (1-based)
   downloads: Record<string, { at: number; bytes: number }>;
   onboarded: boolean;
+  /** Bible reading plan (lib/readingPlan.ts). start is a local date, YYYY-MM-DD. */
+  plan?: { perDay: number; start: string; createdAt: number };
+  /** Chapters read ("book.chapter"), and which ones were ticked on each local date. */
+  reading: { read: string[]; log: Record<string, string[]>; celebrated?: string };
 };
 
 export const initialState: State = {
@@ -37,6 +41,7 @@ export const initialState: State = {
   egwPositions: {},
   downloads: {},
   onboarded: false,
+  reading: { read: [], log: {} },
 };
 
 const KEY = 'sda-all-in-one:v1';

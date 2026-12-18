@@ -5,6 +5,7 @@ import { BOOKS } from '../../../content/books';
 import { useStore } from '../../../lib/store';
 import { ChapterView, useVerseSelection } from '../../../ui/bible';
 import { Button, Header, IconButton, Row, Screen, T, useTheme } from '../../../ui/kit';
+import { MarkChapterRead } from '../../../ui/MarkChapterRead';
 import { ReadingSettings } from '../../../ui/ReadingSettings';
 import { TranslationPill, TranslationSheet } from '../../../ui/TranslationSheet';
 
@@ -69,7 +70,8 @@ export default function BibleReader() {
         <ChapterView translation={translation} book={book} chapter={chapter}
           focus={verse ? { from: verse, to: verse } : undefined}
           selected={sel.selected} onToggle={sel.toggle} onVerseLayout={onVerseLayout} />
-        <Row style={{ marginTop: 28, justifyContent: 'space-between' }}>
+        <MarkChapterRead book={book} chapter={chapter} />
+        <Row style={{ marginTop: 16, justifyContent: 'space-between' }}>
           <Button kind="secondary" icon="chevron-back" label="Previous" onPress={() => go(-1)} disabled={book === 0 && chapter === 1} />
           <Button kind="secondary" label="Next" icon="chevron-forward" onPress={() => go(1)} disabled={book === 65 && chapter === 22} />
         </Row>

@@ -23,8 +23,8 @@
       "output": "single",
       "name": "SDA All-in-One",
       "shortName": "SDA",
-      "themeColor": "#FFFAFA",
-      "backgroundColor": "#FFFAFA"
+      "themeColor": "#F2F2F5",
+      "backgroundColor": "#F2F2F5"
     },
     "plugins": [
       "expo-router",

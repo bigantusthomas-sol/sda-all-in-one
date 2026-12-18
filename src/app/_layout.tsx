@@ -90,6 +90,8 @@ function Shell() {
         <Stack.Screen name="study" />
         <Stack.Screen name="downloads" />
         <Stack.Screen name="about" />
+        <Stack.Screen name="plan" />
+        <Stack.Screen name="streak" options={{ animation: 'fade', gestureEnabled: false }} />
       </Stack>
     </>
   );

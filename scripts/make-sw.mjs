@@ -41,7 +41,7 @@ fs.writeFileSync(path.join(dist, 'sw.js'), sw);
 
 // Web app manifest so the app installs to the home screen (Android, desktop Chrome/Edge;
 // iOS reads the apple-* tags below instead).
-const LIGHT_BG = '#FFFAFA';   // background-color (light)
+const LIGHT_BG = '#F2F2F5';   // background-color (light)
 const DARK_BG = '#1F000F';    // background-color (dark)
 const manifest = {
   id: '/', name: 'SDA All-in-One', short_name: 'SDA',

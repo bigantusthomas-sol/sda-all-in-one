@@ -7,6 +7,7 @@ import { useStore } from '../lib/store';
 import { InstallHelp } from '../ui/InstallCard';
 import { ThemePicker } from '../ui/ThemeToggle';
 import { Button, Card, Header, ListItem, Screen, SectionLabel, T, useTheme } from '../ui/kit';
+import { FONTS } from '../ui/theme';
 
 const RESET_MSG = 'This deletes your notes, bookmarks, highlights, favourites and settings on this device. It can’t be undone.';
 function confirmReset(reset: () => void) {
@@ -29,7 +30,7 @@ export default function About() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Header title="About" />
       <Screen>
-        <T v="title">SDA All-in-One</T>
+        <T v="title" style={{ fontFamily: FONTS.uiHeavy }}>SDA All-in-One</T>
         <T v="body" soft style={{ marginTop: 6 }}>One connected place for Sabbath School, the Bible, the Hymnal and Ellen G. White’s writings. You’re using it as a guest: your notes, highlights and downloads stay on this device.</T>
         {Platform.OS === 'web' && (
           <>
