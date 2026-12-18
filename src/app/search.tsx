@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { SearchField } from '../ui/SearchField';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { openTarget } from '../lib/navigate';
 import { Hit, Module, Results, searchAll } from '../lib/search';
@@ -49,13 +50,7 @@ export default function Search() {
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 8 }}>
       <Row style={{ paddingHorizontal: 12, gap: 6 }}>
         <IconButton name="chevron-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.navigate('/'))} />
-        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.surface, borderRadius: RADIUS.pill, paddingHorizontal: 14, height: 46, borderWidth: 1, borderColor: t.border }}>
-          <Ionicons name="search" size={18} color={t.textFaint} />
-          <TextInput autoFocus value={q} onChangeText={setQ} placeholder="Search Bible, lessons, hymns, EGW" placeholderTextColor={t.textFaint}
-            accessibilityLabel="Search everything" returnKeyType="search"
-            style={{ flex: 1, fontFamily: FONTS.ui, fontSize: 16, color: t.text, height: 46 }} />
-          {!!q && <IconButton name="close-circle" label="Clear search" size={18} color={t.textFaint} onPress={() => setQ('')} />}
-        </View>
+        <SearchField autoFocus value={q} onChangeText={setQ} placeholder="Search Bible, lessons, hymns, EGW" label="Search everything" returnKeyType="search" style={{ flex: 1 }} />
         {!online && <OfflinePill />}
       </Row>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, minHeight: 58 }} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8, alignItems: "center" }}>

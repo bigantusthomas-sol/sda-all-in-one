@@ -1,3 +1,4 @@
+import { useImmersive } from '../../lib/immersive';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
@@ -20,6 +21,8 @@ const TABS: { name: string; title: string; icon: IconName; iconActive: IconName 
 function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const immersive = useImmersive();
+  if (immersive) return null;
   return (
     <View style={{ backgroundColor: t.bg, paddingHorizontal: 14, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 12) }}>
       <View

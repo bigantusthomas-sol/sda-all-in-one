@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Platform, Pressable, Text, View } from 'react-native';
+import { SearchField } from '../../../ui/SearchField';
 import { HYMN_COUNT, HYMNAL_META, HYMNS, hymnByNumber } from '../../../content/hymns';
 import { useStore } from '../../../lib/store';
 import { Button, Chip, Header, IconButton, ListItem, Row, Segmented, T, useTheme } from '../../../ui/kit';
@@ -53,7 +54,7 @@ export default function Hymnal() {
             <View style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
               {num ? (
                 hymn ? <T v="title" style={{ textAlign: 'center', fontSize: 20 }}>{hymn.title}</T>
-                  : <T v="body" faint>No hymn {num} in Christ in Song</T>
+                  : <T v="body" faint>No hymn {num} in the SDA Hymnal (1 to 695)</T>
               ) : <T v="body" faint>Type a hymn number</T>}
             </View>
           </View>
@@ -89,22 +90,17 @@ function Browse() {
     if (filter === 'fav') l = state.favouriteHymns.map((n) => hymnByNumber(n)!).filter(Boolean);
     if (filter === 'recent') l = recent.map((n) => hymnByNumber(n)!).filter(Boolean);
     const s = q.trim().toLowerCase();
-    if (!s) return l.map((h) => ({ h, line: h.verses[0][0] }));
+    if (!s) return l.map((h) => ({ h, line: h.firstLine }));
     return l.flatMap((h) => {
-      if (String(h.number) === s || h.title.toLowerCase().includes(s)) return [{ h, line: h.verses[0][0] }];
-      const line = [...h.verses.flat(), ...(h.refrain ?? [])].find((x) => x.toLowerCase().includes(s));
+      if (String(h.number) === s || h.title.toLowerCase().includes(s)) return [{ h, line: h.firstLine }];
+      const line = [h.firstLine, ...h.verses.flat(), ...(h.refrain ?? [])].find((x) => x.toLowerCase().includes(s));
       return line ? [{ h, line }] : h.topics.some((x) => x.toLowerCase().includes(s)) ? [{ h, line: `Topic: ${h.topics.join(', ')}` }] : [];
     });
   }, [q, filter, state.favouriteHymns, state.history]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const header = (
     <View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.surface, borderRadius: RADIUS.pill, paddingHorizontal: 14, height: 44, borderWidth: 1, borderColor: t.border }}>
-        <Ionicons name="search" size={18} color={t.textFaint} />
-        <TextInput value={q} onChangeText={setQ} placeholder="Number, title, lyrics or topic" placeholderTextColor={t.textFaint} accessibilityLabel="Search hymns"
-          style={{ flex: 1, fontFamily: FONTS.ui, fontSize: 16, color: t.text, height: 44 }} />
-        {!!q && <IconButton name="close-circle" label="Clear" size={18} onPress={() => setQ('')} color={t.textFaint} />}
-      </View>
+      <SearchField value={q} onChangeText={setQ} placeholder="Number, title or words" label="Search hymns" height={44} />
       <Row style={{ marginTop: 12, marginBottom: 6 }}>
         <Chip label="All" active={filter === 'all'} onPress={() => setFilter('all')} />
         <Chip label={`Favourites (${state.favouriteHymns.length})`} icon="heart" active={filter === 'fav'} onPress={() => setFilter('fav')} />
@@ -114,7 +110,7 @@ function Browse() {
     </View>
   );
 
-  // Virtualised: only the rows on screen are rendered, so 947 hymns scroll smoothly.
+  // Virtualised: only the rows on screen are rendered, so all 695 hymns scroll smoothly.
   return (
     <FlatList
       data={list}

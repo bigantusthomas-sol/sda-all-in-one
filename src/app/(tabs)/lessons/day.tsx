@@ -5,6 +5,8 @@ import { DAY_SHORT, isWeekday, progressKey, readerUrl, ssDate, useLessonDays } f
 import { useStore } from '../../../lib/store';
 import { Button, Empty, Header, IconButton, Row, T, Toast, useTheme, useToast } from '../../../ui/kit';
 import { NoteSheet } from '../../../ui/NoteSheet';
+import { ImmersiveExit } from '../../../ui/ImmersiveExit';
+import { useImmersiveScreen } from '../../../lib/immersive';
 import { FONTS, RADIUS } from '../../../ui/theme';
 
 export default function LessonDay() {
@@ -20,6 +22,7 @@ export default function LessonDay() {
   const [noteOpen, setNoteOpen] = useState(false);
   const [toast, showToast] = useToast();
   const [loadedUrl, setLoadedUrl] = useState('');
+  const [full, setFull] = useImmersiveScreen();
 
   const days = data?.days ?? [];
   const week = days.filter(isWeekday);
@@ -53,8 +56,10 @@ export default function LessonDay() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
+      {!full && <>
       <Header title={`Lesson ${lessonNo}`} subtitle={data.lesson.title}
         right={<Row style={{ gap: 0 }}>
+          <IconButton name="expand-outline" label="Full screen" onPress={() => setFull(true)} />
           <IconButton name={noteFor('lesson', key) ? 'create' : 'create-outline'} label="My notes" onPress={() => setNoteOpen(true)} />
           <IconButton name={marked ? 'bookmark' : 'bookmark-outline'} label="Bookmark lesson" active={marked}
             onPress={() => showToast(toggleBookmark({ kind: 'lesson', key, label }) ? 'Lesson bookmarked' : 'Bookmark removed')} />
@@ -89,6 +94,7 @@ export default function LessonDay() {
         </ScrollView>
       )}
       <View style={{ height: 1, backgroundColor: t.border }} />
+      </>}
 
       {/* Official lesson text, shown from the publisher's own reader */}
       <View style={{ flex: 1, backgroundColor: t.bg }}>
@@ -114,7 +120,7 @@ export default function LessonDay() {
       </View>
 
       {/* Previous / mark as read / next */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: t.bg, borderTopWidth: 1, borderColor: t.border }}>
+      {!full && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: t.bg, borderTopWidth: 1, borderColor: t.border }}>
         <IconButton name="chevron-back" label="Previous day" onPress={() => go(wi - 1)} style={{ backgroundColor: t.surfaceAlt, opacity: wi > 0 ? 1 : 0.4 }} />
         {wi >= 0 ? (
           <Button style={{ flex: 1 }} kind={done ? 'secondary' : 'primary'} icon={done ? 'checkmark-circle' : 'checkmark'} label={done ? 'Read' : 'Mark as read'}
@@ -123,7 +129,8 @@ export default function LessonDay() {
           <Button style={{ flex: 1 }} kind="secondary" icon="calendar-outline" label="Back to the week" onPress={() => setDay(week[0]?.id ?? '01')} />
         )}
         <IconButton name="chevron-forward" label="Next day" onPress={() => go(wi + 1)} style={{ backgroundColor: t.surfaceAlt, opacity: wi >= 0 && wi < week.length - 1 ? 1 : 0.4 }} />
-      </View>
+      </View>}
+      {full && <ImmersiveExit onPress={() => setFull(false)} />}
 
       <NoteSheet visible={noteOpen} onClose={() => setNoteOpen(false)} kind="lesson" noteKey={key} label={label} onSaved={showToast} />
       <Toast message={toast} />

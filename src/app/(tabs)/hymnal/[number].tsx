@@ -6,6 +6,8 @@ import Svg, { Ellipse, Line, Text as SvgText } from 'react-native-svg';
 import { HYMNS, hymnByNumber, hymnIndex } from '../../../content/hymns';
 import { useStore } from '../../../lib/store';
 import { Button, Card, Empty, Header, IconButton, Row, Screen, Segmented, T, Toast, useTheme, useToast } from '../../../ui/kit';
+import { ImmersiveExit } from '../../../ui/ImmersiveExit';
+import { useImmersiveScreen } from '../../../lib/immersive';
 import { NoteSheet } from '../../../ui/NoteSheet';
 import { ReadingSettings } from '../../../ui/ReadingSettings';
 import { FONTS, RADIUS } from '../../../ui/theme';
@@ -20,6 +22,7 @@ export default function HymnScreen() {
   const [aa, setAa] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [toast, showToast] = useToast();
+  const [full, setFull] = useImmersiveScreen();
 
   useEffect(() => { if (hymn) pushHistory({ kind: 'hymn', key: String(hymn.number), label: `${hymn.number} · ${hymn.title}` }); }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -34,24 +37,34 @@ export default function HymnScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Header title={`${hymn.number}`} subtitle={hymn.title}
+      {!full && <Header title={`${hymn.number}`} subtitle={hymn.title}
         right={<Row style={{ gap: 0 }}>
+          <IconButton name="expand-outline" label="Full screen" onPress={() => setFull(true)} />
           <IconButton name={fav ? 'heart' : 'heart-outline'} label={fav ? 'Remove from favourites' : 'Add to favourites'} color={fav ? t.danger : undefined}
             onPress={() => { toggleFavouriteHymn(n); showToast(fav ? 'Removed from favourites' : 'Added to favourites'); }} />
           <IconButton name={noteFor('hymn', String(n)) ? 'create' : 'create-outline'} label="Note" onPress={() => setNoteOpen(true)} />
           <IconButton name="text-outline" label="Reading appearance" onPress={() => setAa(true)} />
-        </Row>} />
+        </Row>} />}
       <Screen contentStyle={{ paddingBottom: 170 }}>
         <View style={{ alignItems: 'center', marginBottom: 18 }}>
           <View style={{ backgroundColor: t.accentSoft, paddingHorizontal: 14, paddingVertical: 4, borderRadius: RADIUS.pill, marginBottom: 10 }}>
             <Text style={{ fontFamily: FONTS.uiBold, color: t.accent, fontSize: 13 }}>No. {hymn.number}</Text>
           </View>
           <T v="readingTitle" style={{ textAlign: 'center' }}>{hymn.title}</T>
-          {(hymn.author !== 'Unknown' || !!hymn.composer) && <T v="small" soft style={{ marginTop: 6, textAlign: 'center' }}>{[hymn.author !== 'Unknown' && `Words: ${hymn.author}`, hymn.composer && `Music: ${hymn.composer}`].filter(Boolean).join('  ·  ')}</T>}
-          {!!hymn.scripture && <T v="small" faint style={{ marginTop: 2 }}>{hymn.scripture}</T>}
+          {!!hymn.author && <T v="small" soft style={{ marginTop: 6, textAlign: 'center' }}>Words: {hymn.author}</T>}
         </View>
         <Segmented options={[{ key: 'lyrics', label: 'Lyrics' }, { key: 'score', label: 'Score' }]} value={view} onChange={setView} />
-        {view === 'lyrics' ? (
+        {view === 'lyrics' && !hymn.hasWords ? (
+          <View style={{ marginTop: 22, backgroundColor: t.surface, borderRadius: RADIUS.lg, padding: 20 }}>
+            <T v="label" faint>First line</T>
+            <T v="reading" style={{ marginTop: 6, fontFamily: FONTS.readingItalic }}>{hymn.firstLine}</T>
+            <View style={{ height: 1, backgroundColor: t.border, marginVertical: 16 }} />
+            <Row style={{ alignItems: 'flex-start', gap: 12 }}>
+              <Ionicons name="book-outline" size={20} color={t.accent} style={{ marginTop: 2 }} />
+              <T v="body" soft style={{ flex: 1 }}>The words of this hymn are still under copyright, so they can’t be shown here yet. Sing it from your printed SDA Hymnal, number {hymn.number}.</T>
+            </Row>
+          </View>
+        ) : view === 'lyrics' ? (
           <View style={{ marginTop: 22, gap: 22 }}>
             {hymn.verses.map((verse, vi) => (
               <View key={vi} style={{ gap: 14 }}>
@@ -75,9 +88,10 @@ export default function HymnScreen() {
           <T v="small" faint>{i + 1} of {HYMNS.length}</T>
           <Button kind="secondary" icon="chevron-forward" label={next ? `${next.number}` : '—'} disabled={!next} onPress={() => nav(next)} />
         </Row>
-        <T v="small" faint style={{ marginTop: 20, textAlign: 'center' }}>Christ in Song (1908), public domain. Transcription: Advent Hymnals.</T>
+        <T v="small" faint style={{ marginTop: 20, textAlign: 'center' }}>{hymn.hasWords ? `Seventh-day Adventist Hymnal, no. ${hymn.number}. Public-domain words${hymn.source?.startsWith('Christ in Song') ? ` (also ${hymn.source}, 1908)` : ''}.` : `Seventh-day Adventist Hymnal, no. ${hymn.number}.`}</T>
       </Screen>
-      <AudioBar title={hymn.title} key={n} />
+      {!full && <AudioBar title={hymn.title} key={n} />}
+      {full && <ImmersiveExit onPress={() => setFull(false)} />}
       <ReadingSettings visible={aa} onClose={() => setAa(false)} />
       <NoteSheet visible={noteOpen} onClose={() => setNoteOpen(false)} kind="hymn" noteKey={String(n)} label={label} onSaved={showToast} />
       <Toast message={toast} />

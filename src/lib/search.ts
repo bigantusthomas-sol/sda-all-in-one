@@ -36,7 +36,7 @@ export async function searchAll(raw: string, translation = 'kjv'): Promise<Resul
   if (ref) res.direct.push({ id: 'ref', title: `Go to ${formatRef(ref)}`, snippet: 'Open in the Bible', module: 'bible', target: { type: 'bible', ref } });
   if (/^\d{1,3}$/.test(query)) {
     const h = HYMNS.find((x) => x.number === Number(query));
-    if (h) res.direct.push({ id: `hymn-${h.number}`, title: `Hymn ${h.number} · ${h.title}`, snippet: h.verses[0][0], module: 'hymns', target: { type: 'hymn', number: h.number } });
+    if (h) res.direct.push({ id: `hymn-${h.number}`, title: `Hymn ${h.number} · ${h.title}`, snippet: h.firstLine, module: 'hymns', target: { type: 'hymn', number: h.number } });
   }
 
   const words = query.split(/\s+/).filter(Boolean).map(escape);
@@ -45,13 +45,13 @@ export async function searchAll(raw: string, translation = 'kjv'): Promise<Resul
 
   // Hymns: title first, then lyrics, then topics.
   for (const h of HYMNS) {
-    const lines = [...h.verses.flat(), ...(h.refrain ?? [])];
+    const lines = [h.firstLine, ...h.verses.flat(), ...(h.refrain ?? [])];
     const inTitle = re.test(h.title);
     const line = lines.find((l) => re.test(l));
     const topic = h.topics.find((tp) => re.test(tp));
     if (inTitle || line || topic) {
       res.groups.hymns.total++;
-      res.groups.hymns.hits.push({ id: `h${h.number}`, title: `${h.number} · ${h.title}`, snippet: line ?? (topic ? `Topic: ${h.topics.join(', ')}` : h.verses[0][0]), module: 'hymns', target: { type: 'hymn', number: h.number } });
+      res.groups.hymns.hits.push({ id: `h${h.number}`, title: `${h.number} · ${h.title}`, snippet: line ?? (topic ? `Topic: ${h.topics.join(', ')}` : h.firstLine), module: 'hymns', target: { type: 'hymn', number: h.number } });
     }
   }
   res.groups.hymns.hits.sort((a, b) => Number(re.test(b.title)) - Number(re.test(a.title)));

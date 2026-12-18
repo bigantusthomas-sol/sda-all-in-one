@@ -69,7 +69,7 @@ export default function Study() {
           ? <Empty icon="heart-outline" title="No favourite hymns" body="Tap the heart on any hymn." action="Open hymnal" onAction={() => router.navigate('/hymnal')} />
           : state.favouriteHymns.map((n) => {
             const h = hymnByNumber(n);
-            return h ? <ListItem key={n} title={`${n} · ${h.title}`} subtitle={h.author} onPress={() => router.push(`/hymnal/${n}`)}
+            return h ? <ListItem key={n} title={`${n} · ${h.title}`} subtitle={h.author ?? h.firstLine} onPress={() => router.push(`/hymnal/${n}`)}
               left={<Ionicons name="musical-notes" size={20} color={t.accent} />}
               right={<IconButton name="heart" label="Remove favourite" color={t.danger} onPress={() => toggleFavouriteHymn(n)} />} /> : null;
           }))}

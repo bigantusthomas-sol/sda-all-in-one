@@ -22,7 +22,7 @@ export default function About() {
   const [help, setHelp] = useState(false);
   const rows = [
     ...RESOURCES.map((r) => ({ title: r.title, type: r.kind === 'bible' ? 'Bible translation' : 'EGW book', rights: 'Public domain', source: r.kind === 'bible' ? 'Open-source JSON on GitHub' : 'Project Gutenberg first edition' })),
-    { title: HYMNAL_META.title, type: 'Hymnal', rights: 'Public-domain texts', source: HYMNAL_META.edition },
+    { title: HYMNAL_META.title, type: 'Hymnal', rights: 'Numbers and titles; public-domain words only', source: HYMNAL_META.edition },
     { title: 'Sabbath School Bible Study Guide', type: 'Lessons', rights: '© General Conference, shown from the publisher', source: 'Adventech (official Sabbath School app), live' },
   ];
   return (
