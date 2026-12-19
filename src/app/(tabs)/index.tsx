@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BOOKS, formatRef, parseRef } from '../../content/books';
 import { DAY_NAMES, groupName, todayIn, useCurrentQuarterlies, useQuarter } from '../../lib/sabbathSchool';
@@ -14,7 +14,7 @@ import { ThemeToggle } from '../../ui/ThemeToggle';
 import { ReadingPlanSection, StreakPill, WeekRings } from '../../ui/ReadingPlanCards';
 import { ReadingSettings } from '../../ui/ReadingSettings';
 import { InstallCard } from '../../ui/InstallCard';
-import { FONTS, ON_COVER, ON_COVER_SOFT, RADIUS } from '../../ui/theme';
+import { FONTS, RADIUS } from '../../ui/theme';
 
 const VERSES = ['Hebrews 11:6', 'Psalms 46:1', 'Isaiah 40:31', 'John 14:1', 'Romans 8:28', 'Proverbs 3:5', 'Philippians 4:13', 'Lamentations 3:22', 'Matthew 11:28', 'Psalms 119:105', 'Joshua 1:9', '2 Corinthians 5:17', 'Micah 6:8', 'Revelation 14:12'];
 const KIND_ICON: Record<Kind, IconName> = { bible: 'book-outline', lesson: 'school-outline', hymn: 'musical-notes-outline', egw: 'library-outline' };
@@ -42,6 +42,9 @@ export default function Home() {
   const { data: kjv } = useBible('kjv');
   const votdText = kjv ? getVerses(kjv, votd.book, votd.chapter)[votd.verse! - 1] : '';
 
+  // Hero card: brand violet with white in light mode; deep purple with light text in dark mode.
+  const heroBg = t.dark ? t.accentSoft : t.accent;
+  const heroFg = t.dark ? t.onAccentSoft : t.onAccent;
   const lastHymn = state.history.find((h) => h.kind === 'hymn');
   const egwPos = Object.entries(state.egwPositions)[0];
 
@@ -78,12 +81,19 @@ export default function Home() {
         {/* Today's lesson (official quarter, live) */}
         <Card style={{ marginTop: 18, padding: 0, overflow: 'hidden' }} accessibilityLabel="Open today's Sabbath School lesson"
           onPress={() => (ssq && pos ? router.push({ pathname: '/lessons/day', params: { q: ssq.id, l: pos.lesson.id, d: `0${pos.dayIndex + 1}` } }) : router.navigate('/lessons'))}>
-          <View style={{ backgroundColor: ssq?.color_primary || t.accent, padding: 18 }}>
-            <Text style={{ fontFamily: FONTS.uiBold, fontSize: 11, letterSpacing: 1, color: ON_COVER_SOFT, textTransform: 'uppercase' }}>
-              Sabbath School{ssq ? ` · ${groupName(ssq)}` : ''}{pos ? ` · ${DAY_NAMES[pos.dayIndex]}` : ''}
-            </Text>
-            <Text style={{ fontFamily: FONTS.display, fontSize: 24, lineHeight: 30, color: ON_COVER, marginTop: 6 }}>{pos ? pos.lesson.title : ssq?.title ?? 'This week\u2019s lesson'}</Text>
-            <Text style={{ fontFamily: FONTS.ui, fontSize: 13, color: ON_COVER_SOFT, marginTop: 2 }}>{pos && ssq ? `Lesson ${Number(pos.lesson.id)} · ${ssq.title}` : online ? 'Loading the current quarter…' : 'Connect once to load the lessons'}</Text>
+          {/* App purple on Home (brand); the quarter's own colour lives in the Lessons tab. */}
+          <View style={{ backgroundColor: heroBg, padding: 18, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: FONTS.uiBold, fontSize: 11, letterSpacing: 1, color: heroFg, opacity: 0.78, textTransform: 'uppercase' }}>
+                Sabbath School{ssq ? ` · ${groupName(ssq)}` : ''}{pos ? ` · ${DAY_NAMES[pos.dayIndex]}` : ''}
+              </Text>
+              <Text style={{ fontFamily: FONTS.display, fontSize: 24, lineHeight: 30, color: heroFg, marginTop: 6 }}>{pos ? pos.lesson.title : ssq?.title ?? 'This week\u2019s lesson'}</Text>
+              <Text style={{ fontFamily: FONTS.ui, fontSize: 13, color: heroFg, opacity: 0.78, marginTop: 2 }}>{pos && ssq ? `Lesson ${Number(pos.lesson.id)} · ${ssq.title}` : online ? 'Loading the current quarter…' : 'Connect once to load the lessons'}</Text>
+            </View>
+            {ssq?.cover ? (
+              <Image source={{ uri: ssq.cover }} accessibilityIgnoresInvertColors accessible={false}
+                style={{ width: 58, height: 84, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }} />
+            ) : null}
           </View>
           <Row style={{ padding: 14, justifyContent: 'space-between' }}>
             <Row style={{ gap: 4 }}>

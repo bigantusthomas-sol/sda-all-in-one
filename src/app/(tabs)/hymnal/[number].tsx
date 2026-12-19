@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 import Svg, { Ellipse, Line, Text as SvgText } from 'react-native-svg';
 import { HYMNS, hymnByNumber, hymnIndex } from '../../../content/hymns';
 import { useStore } from '../../../lib/store';
@@ -45,7 +45,7 @@ export default function HymnScreen() {
           <IconButton name={noteFor('hymn', String(n)) ? 'create' : 'create-outline'} label="Note" onPress={() => setNoteOpen(true)} />
           <IconButton name="text-outline" label="Reading appearance" onPress={() => setAa(true)} />
         </Row>} />}
-      <Screen contentStyle={{ paddingBottom: 170 }}>
+      <Screen contentStyle={{ paddingBottom: 120 }}>
         <View style={{ alignItems: 'center', marginBottom: 18 }}>
           <View style={{ backgroundColor: t.accentSoft, paddingHorizontal: 14, paddingVertical: 4, borderRadius: RADIUS.pill, marginBottom: 10 }}>
             <Text style={{ fontFamily: FONTS.uiBold, color: t.accent, fontSize: 13 }}>No. {hymn.number}</Text>
@@ -90,7 +90,6 @@ export default function HymnScreen() {
         </Row>
         <T v="small" faint style={{ marginTop: 20, textAlign: 'center' }}>{hymn.hasWords ? `Seventh-day Adventist Hymnal, no. ${hymn.number}. Public-domain words${hymn.source?.startsWith('Christ in Song') ? ` (also ${hymn.source}, 1908)` : ''}.` : `Seventh-day Adventist Hymnal, no. ${hymn.number}.`}</T>
       </Screen>
-      {!full && <AudioBar title={hymn.title} key={n} />}
       {full && <ImmersiveExit onPress={() => setFull(false)} />}
       <ReadingSettings visible={aa} onClose={() => setAa(false)} />
       <NoteSheet visible={noteOpen} onClose={() => setNoteOpen(false)} kind="hymn" noteKey={String(n)} label={label} onSaved={showToast} />
@@ -133,44 +132,3 @@ function ScorePlaceholder() {
   );
 }
 
-/** Demo audio player: the controls work, but no recording is licensed yet (PRD §6.8). */
-function AudioBar({ title }: { title: string }) {
-  const t = useTheme();
-  const LEN = 150;
-  const [pos, setPos] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  useEffect(() => {
-    if (!playing) return;
-    timer.current = setInterval(() => setPos((p) => { if (p + 1 >= LEN) { setPlaying(false); return LEN; } return p + 1; }), 1000);
-    return () => { if (timer.current) clearInterval(timer.current); };
-  }, [playing]);
-  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  return (
-    <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12, backgroundColor: t.surface, borderRadius: RADIUS.lg, padding: 12, borderWidth: 1, borderColor: t.border, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 14, elevation: 5 }}>
-      <Row style={{ gap: 12 }}>
-        <Pressable onPress={() => { if (pos >= LEN) setPos(0); setPlaying((p) => !p); }} accessibilityRole="button" accessibilityLabel={playing ? 'Pause' : 'Play'}
-          style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={playing ? 'pause' : 'play'} size={20} color={t.onAccent} style={{ marginLeft: playing ? 0 : 2 }} />
-        </Pressable>
-        <View style={{ flex: 1, gap: 6 }}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <T v="small" numberOfLines={1} style={{ fontFamily: FONTS.uiMedium, flex: 1 }}>{title}</T>
-            <T v="small" faint>{fmt(pos)} / {fmt(LEN)}</T>
-          </Row>
-          <Pressable accessibilityLabel="Seek" onPress={(e) => {
-            const w = (e.nativeEvent as unknown as { target: { offsetWidth?: number } }).target?.offsetWidth;
-            const x = e.nativeEvent.locationX;
-            if (w) setPos(Math.round((x / w) * LEN));
-          }} style={{ height: 14, justifyContent: 'center' }}>
-            <View style={{ height: 4, borderRadius: 2, backgroundColor: t.surfaceAlt }}>
-              <View style={{ width: `${(pos / LEN) * 100}%`, height: 4, borderRadius: 2, backgroundColor: t.accent }} />
-            </View>
-          </Pressable>
-          <T v="small" faint style={{ fontSize: 11 }}>Demo player · no licensed recording yet</T>
-        </View>
-        <IconButton name="refresh" label="Replay" onPress={() => { setPos(0); setPlaying(true); }} />
-      </Row>
-    </View>
-  );
-}

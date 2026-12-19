@@ -54,7 +54,7 @@ export default function About() {
             <T v="small" faint>{r.source}</T>
           </Card>
         ))}
-        <T v="small" faint style={{ marginTop: 8 }}>Not included until permission is secured: NKJV, NIV, ESV, NLT; official SDA Hymnal numbering, scores and recordings; official Sabbath School quarterlies; other EGW editions.</T>
+        <T v="small" faint style={{ marginTop: 8 }}>Not included until permission is secured: NKJV, NIV, ESV, NLT; words of SDA Hymnal hymns still under copyright, hymn scores and recordings; other EGW editions.</T>
         <SectionLabel>Your data</SectionLabel>
         <Button kind="secondary" icon="refresh" label="Reset notes, bookmarks & settings" onPress={() => confirmReset(reset)} />
       </Screen>
