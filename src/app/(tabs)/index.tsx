@@ -91,8 +91,12 @@ export default function Home() {
               <Text style={{ fontFamily: FONTS.ui, fontSize: 13, color: heroFg, opacity: 0.78, marginTop: 2 }}>{pos && ssq ? `Lesson ${Number(pos.lesson.id)} · ${ssq.title}` : online ? 'Loading the current quarter…' : 'Connect once to load the lessons'}</Text>
             </View>
             {ssq?.cover ? (
-              <Image source={{ uri: ssq.cover }} accessibilityIgnoresInvertColors accessible={false}
-                style={{ width: 58, height: 84, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }} />
+              // Bold, tilted cover, like a booklet laid on the card.
+              <View style={{ transform: [{ rotate: '-8deg' }], marginRight: 4, borderRadius: 10,
+                shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8 }}>
+                <Image source={{ uri: ssq.cover }} accessibilityIgnoresInvertColors accessible={false}
+                  style={{ width: 76, height: 110, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 2.5, borderColor: '#FFFFFF' }} />
+              </View>
             ) : null}
           </View>
           <Row style={{ padding: 14, justifyContent: 'space-between' }}>
