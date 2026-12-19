@@ -45,6 +45,7 @@ function watchForUpdates() {
   const check = async () => {
     if (busy || !navigator.onLine) return;
     busy = true;
+    navigator.serviceWorker.controller?.postMessage('top-up'); // fill in any files a weak connection missed
     try {
       const res = await fetch('/version.json', { cache: 'no-store' });
       const { version } = await res.json();
